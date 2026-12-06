@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나를 얼마나 알까? 친구 퀴즈</title>
+<style>
+:root{--bg:#faf7ff;--card:#fff;--ink:#1f1637;--mut:#6d6486;--line:#e6defa;--pri:#7c4dff;--pri2:#ff5fa2;--ok:#16a34a;--no:#e11d48;--sh:0 10px 30px rgba(124,77,255,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141024;--card:#1e1836;--ink:#f3eeff;--mut:#a79fc4;--line:#322a52;--sh:0 10px 30px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#141024;--card:#1e1836;--ink:#f3eeff;--mut:#a79fc4;--line:#322a52;--sh:0 10px 30px rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(600px 300px at 10% -5%,rgba(124,77,255,.18),transparent),radial-gradient(500px 300px at 100% 0,rgba(255,95,162,.16),transparent);background-repeat:no-repeat}
+.wrap{max-width:520px;margin:0 auto;padding:24px 18px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:26px 22px}
+h1{font-size:30px;line-height:1.25;margin:10px 0 8px;letter-spacing:-.5px}
+.grad{background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:var(--mut);line-height:1.6;margin:0 0 18px}
+.emoji{font-size:54px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:var(--pri)}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;font-family:inherit;color:#fff;background:linear-gradient(90deg,var(--pri),var(--pri2));cursor:pointer;margin-top:12px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--line)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:10px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:99px;transition:width .4s}
+.q{font-size:21px;font-weight:800;line-height:1.4;margin:0 0 18px;letter-spacing:-.3px}
+.opt{display:block;width:100%;text-align:left;padding:15px 16px;margin-bottom:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-family:inherit;cursor:pointer;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--pri);transform:translateX(3px)}
+.opt.ok{border-color:var(--ok);background:rgba(22,163,74,.14)}
+.opt.no{border-color:var(--no);background:rgba(225,29,72,.12)}
+.opt:disabled{cursor:default}
+.fb{min-height:24px;font-weight:700;margin:6px 0 0}
+.score{font-size:64px;font-weight:900;text-align:center;margin:6px 0}
+.center{text-align:center}
+.lb{list-style:none;padding:0;margin:14px 0 0}
+.lb li{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:var(--bg);margin-bottom:6px;font-weight:600}
+.edit label{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:12px 0 6px}
+.eq{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.eq .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.eq .row input[type=text]{padding:10px 12px;font-size:14px}
+.hidden{display:none}
+.foot{text-align:center;margin-top:18px}
+.link{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var S={host:"나",qs:[
+{q:"내가 가장 좋아하는 음식은?",o:["치킨","떡볶이","초밥","삼겹살"],a:0},
+{q:"나의 MBTI 첫 글자는?",o:["E","I","둘 다 아님","그때그때 다름"],a:1},
+{q:"주말에 가장 하고 싶은 일은?",o:["집에서 넷플릭스","여행","친구랑 맛집","운동"],a:0},
+{q:"내가 제일 무서워하는 것은?",o:["벌레","높은 곳","귀신","발표"],a:0},
+{q:"내가 가장 자주 듣는 말은?",o:["밥 먹었어?","또 늦었어?","진짜?","ㅋㅋㅋ"],a:3},
+{q:"내가 로또 당첨되면 제일 먼저 할 일은?",o:["퇴사","세계여행","집 사기","다 같이 한턱"],a:3},
+{q:"나의 숨은 특기는?",o:["노래","요리","그림","게임"],a:1},
+{q:"내가 가장 화나는 순간은?",o:["약속 어김","거짓말","배고플 때","잠 못 잘 때"],a:2},
+{q:"나는 아침형 인간? 저녁형 인간?",o:["완전 아침형","완전 올빼미","주말만 올빼미","항상 졸림"],a:1},
+{q:"내가 가장 좋아하는 계절은?",o:["봄","여름","가을","겨울"],a:2},
+{q:"스트레스 받을 때 나는?",o:["먹는다","잔다","운동한다","수다 떤다"],a:0},
+{q:"내가 무인도에 하나만 가져간다면?",o:["핸드폰","친구","책","라면"],a:3},
+{q:"내가 제일 못 참는 것은?",o:["느린 인터넷","지각하는 사람","매운 음식","더위"],a:0},
+{q:"내가 가장 좋아하는 영화 장르는?",o:["로맨스","공포","액션","코미디"],a:3},
+{q:"내가 친구에게 제일 자주 하는 연락은?",o:["뭐해?","밥 먹자","ㅋㅋㅋ 이거 봐","읽씹…"],a:1}
+]};
+var st={i:0,score:0,name:"",locked:false};
+var app=document.getElementById("app");
+var $=function(h){app.innerHTML=h;window.scrollTo(0,0)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function getLB(){try{return JSON.parse(localStorage.getItem("lb")||"[]")}catch(e){return[]}}
+function setLB(v){try{localStorage.setItem("lb",JSON.stringify(v))}catch(e){}}
+
+function intro(){
+$('<div class="card pop center"><div class="emoji">🔮</div><h1>친구들아,<br><span class="grad">'+esc(S.host)+'</span>을(를) 얼마나 알까?</h1><p>총 '+S.qs.length+'문제 · 진짜 친구인지 테스트해볼까요?</p><input type="text" id="nm" maxlength="12" placeholder="이름(닉네임)을 입력하세요"><button class="btn" id="go">시작하기 →</button><button class="btn ghost" id="ed">✏️ 내 퀴즈 만들기 (주인 전용)</button></div>');
+document.getElementById("go").onclick=function(){var n=document.getElementById("nm").value.trim();if(!n){document.getElementById("nm").focus();return}st={i:0,score:0,name:n,locked:false};quiz()};
+document.getElementById("ed").onclick=edit;
+}
+
+function quiz(){
+var q=S.qs[st.i],pct=(st.i/S.qs.length*100).toFixed(0);
+$('<div class="card pop"><div class="top"><span>Q'+(st.i+1)+' / '+S.qs.length+'</span><span>점수 '+st.score+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><h2 class="q">'+esc(q.q)+'</h2><div id="os">'+q.o.map(function(t,k){return'<button class="opt" data-k="'+k+'">'+esc(t)+'</button>'}).join("")+'</div><div class="fb" id="fb"></div></div>');
+Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(+b.dataset.k)}});
+}
+
+function pick(k){
+if(st.locked)return;st.locked=true;
+var q=S.qs[st.i],bs=document.querySelectorAll(".opt"),fb=document.getElementById("fb");
+bs.forEach(function(b){b.disabled=true});
+bs[q.a].classList.add("ok");
+if(k===q.a){st.score++;fb.textContent="🎉 정답!";fb.style.color="var(--ok)"}
+else{bs[k].classList.add("no");fb.textContent="😅 아쉬워요!";fb.style.color="var(--no)"}
+setTimeout(function(){st.locked=false;st.i++;st.i<S.qs.length?quiz():result()},1000);
+}
+
+function tier(p){
+if(p===100)return["👑","절친 중의 절친","완벽해요! 나를 나보다 더 잘 알아요."];
+if(p>=70)return["💜","찐친","꽤 잘 알고 있네요. 믿음직한 친구!"];
+if(p>=40)return["🙂","그냥 친구","조금만 더 관심 가져주세요~"];
+return["🫥","아는 사람","우리 밥 한번 먹어야겠다…"];
+}
+
+function result(){
+var n=S.qs.length,p=Math.round(st.score/n*100),t=tier(p);
+var lb=getLB();lb.push({n:st.name,s:st.score});lb.sort(function(a,b){return b.s-a.s});lb=lb.slice(0,8);setLB(lb);
+$('<div class="card pop center"><div class="emoji">'+t[0]+'</div><div class="score grad">'+st.score+' / '+n+'</div><h1 style="font-size:24px">'+esc(st.name)+'님은 <span class="grad">'+t[1]+'</span></h1><p>'+t[2]+'</p><button class="btn" id="sh">📋 결과 복사하기</button><button class="btn ghost" id="re">다시 하기</button><ul class="lb">'+lb.map(function(r,i){return'<li><span>'+["🥇","🥈","🥉"][i]||(i+1)+'</span></li>'}).join("")+'</ul></div>');
+var ul=app.querySelector(".lb");
+ul.innerHTML=lb.map(function(r,i){return'<li><span>'+(["🥇","🥈","🥉"][i]||(i+1)+"위")+" "+esc(r.n)+'</span><span>'+r.s+'점</span></li>'}).join("");
+document.getElementById("re").onclick=intro;
+document.getElementById("sh").onclick=function(){
+var txt=S.host+" 퀴즈 결과: "+st.score+"/"+n+" ("+t[1]+") 너도 도전해봐!";
+var b=this;
+(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent="✅ 복사됐어요!"},function(){b.textContent=txt});
+};
+}
+
+function edit(){
+var h='<div class="card pop edit"><h1 style="font-size:24px">✏️ <span class="grad">내 퀴즈 만들기</span></h1><p>질문과 보기를 바꾸고, 정답을 선택하세요. (저장 후 이 화면에서 바로 적용돼요)</p><label>내 이름</label><input type="text" id="hn" value="'+esc(S.host)+'">';
+S.qs.forEach(function(q,i){
+h+='<div class="eq" data-i="'+i+'"><label>질문 '+(i+1)+'</label><input type="text" class="eqq" value="'+esc(q.q)+'">';
+q.o.forEach(function(o,k){h+='<div class="row"><input type="radio" name="a'+i+'" value="'+k+'"'+(q.a===k?" checked":"")+'><input type="text" class="eo" value="'+esc(o)+'"></div>'});
+h+='<div style="margin-top:10px"><button class="link" data-del="'+i+'">이 질문 삭제</button></div></div>';
+});
+h+='<button class="btn ghost" id="add">＋ 질문 추가</button><button class="btn" id="sv">저장하고 돌아가기</button></div>';
+$(h);
+function collect(){
+S.host=document.getElementById("hn").value.trim()||"나";
+S.qs=Array.prototype.map.call(document.querySelectorAll(".eq"),function(e,i){
+var r=e.querySelector("input[type=radio]:checked");
+return{q:e.querySelector(".eqq").value||"질문",o:Array.prototype.map.call(e.querySelectorAll(".eo"),function(x){return x.value||"보기"}),a:r?+r.value:0};
+});
+}
+document.getElementById("sv").onclick=function(){collect();if(!S.qs.length)S.qs=[{q:"새 질문",o:["보기1","보기2","보기3","보기4"],a:0}];intro()};
+document.getElementById("add").onclick=function(){collect();S.qs.push({q:"새 질문",o:["보기1","보기2","보기3","보기4"],a:0});edit()};
+Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){b.onclick=function(){collect();S.qs.splice(+b.dataset.del,1);edit()}});
+}
+intro();
+</script>
+</body>
+</html>
